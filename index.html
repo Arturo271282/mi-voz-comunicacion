@@ -105,11 +105,14 @@
     .privacy-note { font-size: .88rem; text-align: right; }
 
     .composer {
+      position: sticky;
+      top: 0;
+      z-index: 10;
       padding: 18px;
       border: 1px solid var(--line);
       border-radius: 20px;
       background: var(--paper);
-      box-shadow: 0 8px 26px #233c6410;
+      box-shadow: 0 8px 26px #233c6420;
     }
 
     .composer-label {
@@ -413,7 +416,7 @@
         <p class="spoken-preview-text is-empty" id="spoken-preview">Tu mensaje aparecerá aquí.</p>
       </div>
       <div class="composer-controls">
-        <p class="hint" id="message-hint">Las tarjetas se escuchan por separado y no cambian este mensaje.</p>
+        <p class="hint" id="message-hint">Las tarjetas se escuchan por separado. El cuadro permanece arriba mientras exploras el tablero.</p>
         <div class="action-group">
           <button class="secondary-button" id="clear" type="button">Borrar</button>
           <button class="speak-button" id="speak" type="button">🔊 Hablar</button>
