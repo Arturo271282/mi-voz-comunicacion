@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f8ff">
+  <title>Mi voz — tablero de comunicación</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17233c;
+      --muted: #53627a;
+      --paper: #ffffff;
+      --canvas: #f4f8ff;
+      --line: #d7e1f0;
+      --blue: #2057c5;
+      --blue-dark: #17439b;
+      --mint: #e4f7f1;
+      --peach: #fff0e4;
+      --lavender: #f0edff;
+      --yellow: #fff7d9;
+      --focus: #f09a2a;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--canvas);
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    button, textarea, input { font: inherit; }
+    button { color: inherit; }
+
+    .page {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 42px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border-radius: 15px;
+      background: var(--blue);
+      color: white;
+      font-size: 1.5rem;
+    }
+
+    .header-actions { display: flex; gap: 8px; }
+
+    .small-button, .secondary-button {
+      min-height: 46px;
+      padding: 9px 14px;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .small-button:hover, .secondary-button:hover { border-color: var(--blue); }
+
+    .intro {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 24px;
+      margin: 0 0 18px;
+    }
+
+    h1 {
+      margin: 0 0 5px;
+      font-size: clamp(1.7rem, 3.5vw, 2.45rem);
+      line-height: 1.15;
+      letter-spacing: -.04em;
+    }
+
+    .intro p { margin: 0; color: var(--muted); }
+    .privacy-note { font-size: .88rem; text-align: right; }
+
+    .composer {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--paper);
+      box-shadow: 0 8px 26px #233c6410;
+    }
+
+    .composer-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 800;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 98px;
+      resize: vertical;
+      padding: 14px 16px;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      background: #fbfdff;
+      color: var(--ink);
+      font-size: 1.2rem;
+      line-height: 1.45;
+    }
+
+    textarea::placeholder { color: #64728a; }
+
+    .composer-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .hint { margin: 0; color: var(--muted); font-size: .9rem; }
+    .action-group { display: flex; gap: 10px; }
+
+    .speak-button {
+      min-height: 54px;
+      padding: 10px 24px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--blue);
+      color: white;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .speak-button:hover { background: var(--blue-dark); }
+    .speak-button:disabled { opacity: .55; cursor: not-allowed; }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 26px 2px 12px;
+    }
+
+    h2 { margin: 0; font-size: 1.25rem; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: .9rem; }
+
+    .phrase-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .custom-form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin: 18px 0 8px;
+    }
+
+    .custom-form label { grid-column: 1 / -1; margin: 0; }
+
+    .custom-form input {
+      flex: 1;
+      min-width: 0;
+      min-height: 52px;
+      padding: 10px 14px;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .custom-form button {
+      min-height: 52px;
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--blue);
+      color: white;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .custom-form button:hover { background: var(--blue-dark); }
+    .custom-section { margin-top: 24px; }
+
+    .keyboard-panel {
+      margin-top: 20px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--paper);
+      box-shadow: 0 8px 26px #233c6410;
+    }
+
+    .keyboard-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .keyboard-rows { display: grid; gap: 8px; }
+    .keyboard-row { display: flex; justify-content: center; gap: 7px; }
+
+    .keyboard-key {
+      flex: 1;
+      min-width: 0;
+      min-height: 54px;
+      padding: 8px;
+      border: 2px solid var(--line);
+      border-radius: 11px;
+      background: #f7f9fd;
+      color: var(--ink);
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .keyboard-key:hover { border-color: var(--blue); background: var(--paper); }
+    .keyboard-key[aria-pressed="true"] { background: var(--lavender); border-color: var(--blue); }
+    .keyboard-key.wide { flex: 2; }
+    .keyboard-key.space { flex: 6; }
+
+    .custom-item {
+      position: relative;
+      display: flex;
+      min-width: 0;
+    }
+
+    .custom-item .phrase-card {
+      width: 100%;
+      padding-right: 48px;
+    }
+
+    .delete-phrase {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .delete-phrase:hover { border-color: #b42318; color: #b42318; }
+
+    .phrase-card {
+      min-height: 112px;
+      padding: 15px;
+      border: 2px solid transparent;
+      border-radius: 17px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform .12s ease, border-color .12s ease;
+    }
+
+    .phrase-card:hover { transform: translateY(-2px); border-color: var(--blue); }
+    .phrase-card:active { transform: translateY(0); }
+    .phrase-card .icon { display: block; margin-bottom: 5px; font-size: 1.55rem; }
+    .phrase-card .phrase { display: block; font-size: 1.04rem; font-weight: 800; line-height: 1.25; }
+    .mint { background: var(--mint); }
+    .peach { background: var(--peach); }
+    .lavender { background: var(--lavender); }
+    .yellow { background: var(--yellow); }
+
+    .status {
+      min-height: 26px;
+      margin: 9px 2px 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .status[role="status"] { color: var(--blue-dark); }
+
+    .large-text { font-size: 21px; }
+    .large-text .phrase-card { min-height: 128px; }
+    .high-contrast {
+      --ink: #000;
+      --muted: #222;
+      --paper: #fff;
+      --canvas: #fff;
+      --line: #333;
+      --blue: #003bb3;
+      --blue-dark: #002b82;
+      --mint: #c9ffec;
+      --peach: #ffe0c4;
+      --lavender: #e1d9ff;
+      --yellow: #fff2a1;
+    }
+
+    button:focus-visible, textarea:focus-visible, input:focus-visible {
+      outline: 4px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 760px) {
+      .phrase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .intro { align-items: start; flex-direction: column; gap: 8px; }
+      .privacy-note { text-align: left; }
+    }
+
+    @media (max-width: 480px) {
+      .page { width: min(100% - 20px, 1120px); padding-top: 16px; }
+      header { align-items: flex-start; }
+      .brand { font-size: 1rem; }
+      .brand-mark { width: 40px; height: 40px; }
+      .header-actions { flex-direction: column; }
+      .small-button { min-height: 40px; padding: 6px 9px; font-size: .85rem; }
+      .composer { padding: 13px; }
+      .composer-controls { align-items: stretch; flex-direction: column; }
+      .action-group { display: grid; grid-template-columns: 1fr 1fr; }
+      .speak-button, .secondary-button { min-height: 52px; }
+      .custom-form { grid-template-columns: 1fr; }
+      .custom-form label { grid-column: auto; }
+      .custom-form button { min-height: 52px; }
+      .keyboard-panel { padding: 13px; }
+      .keyboard-row { gap: 4px; }
+      .keyboard-key { min-height: 48px; padding: 5px 2px; font-size: .92rem; }
+      .phrase-card { min-height: 105px; padding: 12px; }
+      .phrase-card .phrase { font-size: .98rem; }
+      .section-heading { align-items: start; flex-direction: column; gap: 2px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" id="app">
+    <header>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">💬</span><span>Mi voz</span></div>
+      <div class="header-actions" aria-label="Opciones de visualización">
+        <button class="small-button" id="text-size" type="button" aria-pressed="false">A+ Texto grande</button>
+        <button class="small-button" id="contrast" type="button" aria-pressed="false">◐ Contraste</button>
+      </div>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">¿Qué quieres decir?</h1>
+        <p>Toca las frases para formar un mensaje, o escríbelo aquí.</p>
+      </div>
+      <p class="privacy-note">🔒 Esta página no guarda ni envía tus mensajes.</p>
+    </section>
+
+    <section class="composer" aria-label="Escribir y decir un mensaje">
+      <label class="composer-label" for="message">Tu mensaje</label>
+      <textarea id="message" rows="2" maxlength="300" placeholder="Toca una frase de abajo o escribe aquí…" aria-describedby="message-hint"></textarea>
+      <div class="composer-controls">
+        <p class="hint" id="message-hint">Puedes combinar varias frases antes de hablar.</p>
+        <div class="action-group">
+          <button class="secondary-button" id="clear" type="button">Borrar</button>
+          <button class="speak-button" id="speak" type="button">🔊 Hablar</button>
+        </div>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="keyboard-panel" aria-labelledby="keyboard-title">
+      <div class="keyboard-heading">
+        <div>
+          <h2 id="keyboard-title">Teclado en pantalla</h2>
+          <p class="hint">Toca las teclas para escribir sin abrir el teclado del teléfono. También puedes tocar la barra para usar el teclado del dispositivo.</p>
+        </div>
+        <button class="small-button" id="keyboard-mode" type="button" aria-label="Cambiar al teclado de números">123 Números</button>
+      </div>
+      <div class="keyboard-rows" id="keyboard-rows" role="group" aria-label="Teclado de letras"></div>
+    </section>
+
+    <section class="custom-section" aria-labelledby="custom-title">
+      <div class="section-heading">
+        <h2 id="custom-title">Mis palabras y frases</h2>
+        <p>Se guardan en este navegador para volver a usarlas.</p>
+      </div>
+      <form class="custom-form" id="custom-form">
+        <label class="composer-label" for="custom-phrase">Añadir una palabra, frase o número</label>
+        <input id="custom-phrase" name="phrase" type="text" maxlength="80" placeholder="Por ejemplo: quiero escuchar música o 25" required>
+        <button type="submit">＋ Agregar</button>
+      </form>
+      <div class="phrase-grid" id="custom-phrases" aria-label="Palabras y frases guardadas"></div>
+    </section>
+
+    <section aria-labelledby="phrases-title">
+      <div class="section-heading">
+        <h2 id="phrases-title">Frases para comunicarte</h2>
+        <p>Toca una para añadirla a tu mensaje.</p>
+      </div>
+      <div class="phrase-grid">
+        <button class="phrase-card mint" type="button" data-phrase="Mamá, ven por favor."><span class="icon" aria-hidden="true">👩</span><span class="phrase">Mamá, ven por favor</span></button>
+        <button class="phrase-card lavender" type="button" data-phrase="Papá, ven por favor."><span class="icon" aria-hidden="true">👨</span><span class="phrase">Papá, ven por favor</span></button>
+        <button class="phrase-card yellow" type="button" data-phrase="Sí."><span class="icon" aria-hidden="true">👍</span><span class="phrase">Sí</span></button>
+        <button class="phrase-card peach" type="button" data-phrase="No."><span class="icon" aria-hidden="true">👎</span><span class="phrase">No</span></button>
+        <button class="phrase-card peach" type="button" data-phrase="Tengo sed."><span class="icon" aria-hidden="true">🥤</span><span class="phrase">Tengo sed</span></button>
+        <button class="phrase-card yellow" type="button" data-phrase="Tengo hambre."><span class="icon" aria-hidden="true">🍽️</span><span class="phrase">Tengo hambre</span></button>
+        <button class="phrase-card lavender" type="button" data-phrase="Quiero ir al baño."><span class="icon" aria-hidden="true">🚻</span><span class="phrase">Quiero ir al baño</span></button>
+        <button class="phrase-card mint" type="button" data-phrase="Necesito ayuda."><span class="icon" aria-hidden="true">🆘</span><span class="phrase">Necesito ayuda</span></button>
+        <button class="phrase-card yellow" type="button" data-phrase="Me duele algo."><span class="icon" aria-hidden="true">🩹</span><span class="phrase">Me duele algo</span></button>
+        <button class="phrase-card mint" type="button" data-phrase="Quiero descansar."><span class="icon" aria-hidden="true">😴</span><span class="phrase">Quiero descansar</span></button>
+        <button class="phrase-card peach" type="button" data-phrase="Quiero un abrazo."><span class="icon" aria-hidden="true">🤗</span><span class="phrase">Quiero un abrazo</span></button>
+        <button class="phrase-card lavender" type="button" data-phrase="Quiero contarte algo."><span class="icon" aria-hidden="true">💜</span><span class="phrase">Quiero contarte algo</span></button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const app = document.querySelector("#app");
+    const message = document.querySelector("#message");
+    const status = document.querySelector("#status");
+    const speakButton = document.querySelector("#speak");
+    const customForm = document.querySelector("#custom-form");
+    const customInput = document.querySelector("#custom-phrase");
+    const customPhraseGrid = document.querySelector("#custom-phrases");
+    const customStorageKey = "mi-voz-frases-personalizadas";
+    const customPhraseLimit = 40;
+    const keyboardRows = document.querySelector("#keyboard-rows");
+    const keyboardModeButton = document.querySelector("#keyboard-mode");
+    let keyboardMode = "letters";
+    let uppercaseNext = false;
+    let customPhrases = [];
+
+    function createKey(label, value, options = {}) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `keyboard-key${options.wide ? " wide" : ""}${options.space ? " space" : ""}`;
+      button.textContent = label;
+      if (options.action) button.dataset.action = options.action;
+      if (value !== undefined) button.dataset.keyValue = value;
+      if (options.pressed !== undefined) button.setAttribute("aria-pressed", String(options.pressed));
+      if (options.label) button.setAttribute("aria-label", options.label);
+      return button;
+    }
+
+    function renderKeyboard() {
+      keyboardRows.replaceChildren();
+
+      if (keyboardMode === "letters") {
+        ["qwertyuiop", "asdfghjklñ"].forEach((letters) => {
+          const row = document.createElement("div");
+          row.className = "keyboard-row";
+          [...letters].forEach((letter) => {
+            const value = uppercaseNext ? letter.toLocaleUpperCase("es") : letter;
+            row.append(createKey(value, value));
+          });
+          keyboardRows.append(row);
+        });
+
+        const letterRow = document.createElement("div");
+        letterRow.className = "keyboard-row";
+        letterRow.append(createKey("Mayús", undefined, {
+          action: "shift",
+          wide: true,
+          pressed: uppercaseNext,
+          label: "Escribir la siguiente letra en mayúscula"
+        }));
+        [..."zxcvbnm"].forEach((letter) => {
+          const value = uppercaseNext ? letter.toUpperCase() : letter;
+          letterRow.append(createKey(value, value));
+        });
+        letterRow.append(createKey("⌫", undefined, { action: "backspace", wide: true, label: "Borrar último carácter" }));
+        keyboardRows.append(letterRow);
+      } else {
+        [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["−", "0", "."]].forEach((values) => {
+          const row = document.createElement("div");
+          row.className = "keyboard-row";
+          values.forEach((value) => row.append(createKey(value, value === "−" ? "-" : value)));
+          keyboardRows.append(row);
+        });
+        const deleteRow = document.createElement("div");
+        deleteRow.className = "keyboard-row";
+        deleteRow.append(createKey("⌫ Borrar", undefined, { action: "backspace", wide: true, label: "Borrar último carácter" }));
+        keyboardRows.append(deleteRow);
+      }
+
+      const bottomRow = document.createElement("div");
+      bottomRow.className = "keyboard-row";
+      bottomRow.append(createKey("Espacio", " ", { action: "space", space: true }));
+      keyboardRows.append(bottomRow);
+
+      keyboardRows.setAttribute("aria-label", keyboardMode === "letters" ? "Teclado de letras" : "Teclado numérico");
+      keyboardModeButton.textContent = keyboardMode === "letters" ? "123 Números" : "ABC Letras";
+      keyboardModeButton.setAttribute(
+        "aria-label",
+        keyboardMode === "letters" ? "Cambiar al teclado de números" : "Cambiar al teclado de letras"
+      );
+    }
+
+    function addToMessage(value) {
+      message.value += value;
+      message.setSelectionRange(message.value.length, message.value.length);
+      status.textContent = value === " " ? "Espacio añadido al mensaje." : `Añadido al mensaje: ${value}`;
+    }
+
+    keyboardModeButton.addEventListener("click", () => {
+      keyboardMode = keyboardMode === "letters" ? "numbers" : "letters";
+      uppercaseNext = false;
+      renderKeyboard();
+    });
+
+    keyboardRows.addEventListener("click", (event) => {
+      const key = event.target.closest(".keyboard-key");
+      if (!key) return;
+
+      if (key.dataset.action === "shift") {
+        uppercaseNext = !uppercaseNext;
+        renderKeyboard();
+        return;
+      }
+
+      if (key.dataset.action === "backspace") {
+        message.value = message.value.slice(0, -1);
+        message.setSelectionRange(message.value.length, message.value.length);
+        status.textContent = "Último carácter borrado.";
+        return;
+      }
+
+      if (key.dataset.keyValue !== undefined) addToMessage(key.dataset.keyValue);
+      if (keyboardMode === "letters" && uppercaseNext && key.dataset.keyValue !== " ") {
+        uppercaseNext = false;
+        renderKeyboard();
+      }
+    });
+
+    renderKeyboard();
+
+    function loadCustomPhrases() {
+      try {
+        const saved = window.localStorage.getItem(customStorageKey);
+        if (saved === null) return [];
+
+        const parsed = JSON.parse(saved);
+        if (!Array.isArray(parsed) || !parsed.every((phrase) => typeof phrase === "string")) {
+          throw new Error("El formato guardado no es válido.");
+        }
+
+        return [...new Set(parsed.map((phrase) => phrase.trim()).filter((phrase) => phrase.length > 0 && phrase.length <= 80))]
+          .slice(0, customPhraseLimit);
+      } catch {
+        status.textContent = "No se pudieron cargar las frases guardadas. Puedes seguir usando el tablero y agregar nuevas.";
+        return [];
+      }
+    }
+
+    function saveCustomPhrases(nextPhrases) {
+      try {
+        window.localStorage.setItem(customStorageKey, JSON.stringify(nextPhrases));
+        customPhrases = nextPhrases;
+        renderCustomPhrases();
+        return true;
+      } catch {
+        status.textContent = "No se pudo guardar. Revisa el almacenamiento del navegador e inténtalo de nuevo.";
+        return false;
+      }
+    }
+
+    function renderCustomPhrases() {
+      customPhraseGrid.replaceChildren();
+
+      customPhrases.forEach((phrase, index) => {
+        const item = document.createElement("article");
+        item.className = "custom-item";
+
+        const phraseButton = document.createElement("button");
+        phraseButton.className = `phrase-card ${["mint", "peach", "lavender", "yellow"][index % 4]}`;
+        phraseButton.type = "button";
+        phraseButton.dataset.phrase = phrase;
+
+        const icon = document.createElement("span");
+        icon.className = "icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = "🗣️";
+
+        const phraseLabel = document.createElement("span");
+        phraseLabel.className = "phrase";
+        phraseLabel.textContent = phrase;
+        phraseButton.append(icon, phraseLabel);
+
+        const removeButton = document.createElement("button");
+        removeButton.className = "delete-phrase";
+        removeButton.type = "button";
+        removeButton.dataset.removePhrase = String(index);
+        removeButton.setAttribute("aria-label", `Eliminar ${phrase}`);
+        removeButton.textContent = "×";
+
+        item.append(phraseButton, removeButton);
+        customPhraseGrid.append(item);
+      });
+    }
+
+    customPhrases = loadCustomPhrases();
+    renderCustomPhrases();
+
+    customForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const phrase = customInput.value.trim();
+      if (!phrase) {
+        status.textContent = "Escribe una palabra o frase antes de agregarla.";
+        customInput.focus();
+        return;
+      }
+      if (customPhrases.some((saved) => saved.toLocaleLowerCase() === phrase.toLocaleLowerCase())) {
+        status.textContent = "Esa palabra o frase ya está en tu panel.";
+        customInput.focus();
+        return;
+      }
+      if (customPhrases.length >= customPhraseLimit) {
+        status.textContent = `Puedes guardar hasta ${customPhraseLimit} palabras o frases. Elimina una para agregar otra.`;
+        customInput.focus();
+        return;
+      }
+
+      if (saveCustomPhrases([...customPhrases, phrase])) {
+        customForm.reset();
+        customInput.focus();
+        status.textContent = "Palabra o frase guardada y añadida al panel.";
+      }
+    });
+
+    function appendPhrase(phrase) {
+      const current = message.value.trim();
+      message.value = current ? `${current} ${phrase}` : phrase;
+      status.textContent = `Añadido: ${phrase}`;
+    }
+
+    customPhraseGrid.addEventListener("click", (event) => {
+      const removeButton = event.target.closest("[data-remove-phrase]");
+      if (removeButton) {
+        const index = Number(removeButton.dataset.removePhrase);
+        const phrase = customPhrases[index];
+        if (phrase === undefined) return;
+        if (saveCustomPhrases(customPhrases.filter((_, itemIndex) => itemIndex !== index))) {
+          status.textContent = `Eliminada: ${phrase}`;
+        }
+        return;
+      }
+
+      const phraseButton = event.target.closest("[data-phrase]");
+      if (phraseButton) appendPhrase(phraseButton.dataset.phrase);
+    });
+
+    document.querySelectorAll(".phrase-grid:not(#custom-phrases) [data-phrase]").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (button.closest("#custom-phrases")) return;
+        appendPhrase(button.dataset.phrase);
+      });
+    });
+
+    document.querySelector("#clear").addEventListener("click", () => {
+      message.value = "";
+      status.textContent = "Mensaje borrado.";
+    });
+
+    speakButton.addEventListener("click", () => {
+      const text = message.value.trim();
+      if (!text) {
+        status.textContent = "Primero escribe o elige una frase.";
+        message.focus();
+        return;
+      }
+
+      if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        status.textContent = "La voz no está disponible en este navegador. Prueba con otro navegador actualizado.";
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "es";
+      utterance.rate = 0.9;
+      utterance.onstart = () => { status.textContent = "Reproduciendo tu mensaje…"; };
+      utterance.onend = () => { status.textContent = "Mensaje reproducido."; };
+      utterance.onerror = () => { status.textContent = "No se pudo reproducir la voz. Revisa el volumen y los permisos del navegador."; };
+      window.speechSynthesis.speak(utterance);
+    });
+
+    document.querySelector("#text-size").addEventListener("click", (event) => {
+      const enabled = app.classList.toggle("large-text");
+      event.currentTarget.setAttribute("aria-pressed", String(enabled));
+    });
+
+    document.querySelector("#contrast").addEventListener("click", (event) => {
+      const enabled = document.body.classList.toggle("high-contrast");
+      event.currentTarget.setAttribute("aria-pressed", String(enabled));
+    });
+  </script>
+</body>
+</html>
