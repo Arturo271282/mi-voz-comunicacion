@@ -178,15 +178,16 @@
 
     .custom-form {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 1fr) minmax(180px, 240px) auto;
+      align-items: end;
       gap: 10px;
       margin: 18px 0 8px;
     }
 
-    .custom-form label { grid-column: 1 / -1; margin: 0; }
+    .custom-field { display: grid; min-width: 0; gap: 6px; }
+    .custom-form label { margin: 0; }
 
-    .custom-form input {
-      flex: 1;
+    .custom-form input, .custom-form select {
       min-width: 0;
       min-height: 52px;
       padding: 10px 14px;
@@ -344,7 +345,6 @@
       .action-group { display: grid; grid-template-columns: 1fr 1fr; }
       .speak-button, .secondary-button { min-height: 52px; }
       .custom-form { grid-template-columns: 1fr; }
-      .custom-form label { grid-column: auto; }
       .custom-form button { min-height: 52px; }
       .keyboard-panel { padding: 13px; }
       .keyboard-row { gap: 4px; }
@@ -372,7 +372,7 @@
     <section class="intro" aria-labelledby="page-title">
       <div>
         <h1 id="page-title">¿Qué quieres decir?</h1>
-        <p>Toca las frases para formar un mensaje, o escríbelo aquí.</p>
+        <p>Toca una frase para añadirla al mensaje y escucharla al instante, o escríbelo aquí.</p>
       </div>
       <p class="privacy-note">🔒 Esta página no guarda ni envía tus mensajes.</p>
     </section>
@@ -381,7 +381,7 @@
       <label class="composer-label" for="message">Tu mensaje</label>
       <textarea id="message" rows="2" maxlength="300" placeholder="Toca una frase de abajo o escribe aquí…" aria-describedby="message-hint"></textarea>
       <div class="composer-controls">
-        <p class="hint" id="message-hint">Puedes combinar varias frases antes de hablar.</p>
+        <p class="hint" id="message-hint">Las frases que toques se dicen en voz alta. Usa «Hablar» para leer todo el mensaje.</p>
         <div class="action-group">
           <button class="secondary-button" id="clear" type="button">Borrar</button>
           <button class="speak-button" id="speak" type="button">🔊 Hablar</button>
@@ -407,8 +407,41 @@
         <p>Se guardan en este navegador para volver a usarlas.</p>
       </div>
       <form class="custom-form" id="custom-form">
-        <label class="composer-label" for="custom-phrase">Añadir una palabra, frase o número</label>
-        <input id="custom-phrase" name="phrase" type="text" maxlength="80" placeholder="Por ejemplo: quiero escuchar música o 25" required>
+        <div class="custom-field">
+          <label class="composer-label" for="custom-phrase">Palabra, frase o número</label>
+          <input id="custom-phrase" name="phrase" type="text" maxlength="80" placeholder="Por ejemplo: quiero escuchar música o 25" required>
+        </div>
+        <div class="custom-field">
+          <label class="composer-label" for="custom-icon">Icono de la tarjeta</label>
+          <select id="custom-icon" name="icon">
+            <option value="🗣️">🗣️ Hablar</option>
+            <option value="👋">👋 Saludar</option>
+            <option value="😊">😊 Feliz</option>
+            <option value="❤️">❤️ Amor</option>
+            <option value="👩">👩 Mamá</option>
+            <option value="👨">👨 Papá</option>
+            <option value="👪">👪 Familia</option>
+            <option value="🏠">🏠 Casa</option>
+            <option value="🥤">🥤 Beber</option>
+            <option value="🍽️">🍽️ Comer</option>
+            <option value="🚻">🚻 Baño</option>
+            <option value="🆘">🆘 Ayuda</option>
+            <option value="🩹">🩹 Dolor</option>
+            <option value="😴">😴 Descansar</option>
+            <option value="🎵">🎵 Música</option>
+            <option value="📺">📺 Televisión</option>
+            <option value="🎮">🎮 Jugar</option>
+            <option value="📖">📖 Leer</option>
+            <option value="🐶">🐶 Perro</option>
+            <option value="🐱">🐱 Gato</option>
+            <option value="🌳">🌳 Afuera</option>
+            <option value="🚗">🚗 Salir</option>
+            <option value="👍">👍 Sí</option>
+            <option value="👎">👎 No</option>
+            <option value="🔢">🔢 Número</option>
+            <option value="⭐">⭐ Favorito</option>
+          </select>
+        </div>
         <button type="submit">＋ Agregar</button>
       </form>
       <div class="phrase-grid" id="custom-phrases" aria-label="Palabras y frases guardadas"></div>
@@ -443,6 +476,7 @@
     const speakButton = document.querySelector("#speak");
     const customForm = document.querySelector("#custom-form");
     const customInput = document.querySelector("#custom-phrase");
+    const customIcon = document.querySelector("#custom-icon");
     const customPhraseGrid = document.querySelector("#custom-phrases");
     const customStorageKey = "mi-voz-frases-personalizadas";
     const customPhraseLimit = 40;
@@ -562,11 +596,21 @@
         if (saved === null) return [];
 
         const parsed = JSON.parse(saved);
-        if (!Array.isArray(parsed) || !parsed.every((phrase) => typeof phrase === "string")) {
+        if (!Array.isArray(parsed) || !parsed.every((item) =>
+          typeof item === "string" ||
+          (item !== null && typeof item === "object" && typeof item.phrase === "string" && typeof item.icon === "string")
+        )) {
           throw new Error("El formato guardado no es válido.");
         }
 
-        return [...new Set(parsed.map((phrase) => phrase.trim()).filter((phrase) => phrase.length > 0 && phrase.length <= 80))]
+        const phrases = parsed.map((item) => typeof item === "string"
+          ? { phrase: item.trim(), icon: "🗣️" }
+          : { phrase: item.phrase.trim(), icon: item.icon });
+        return phrases
+          .filter((item) => item.phrase.length > 0 && item.phrase.length <= 80)
+          .filter((item, index, list) => list.findIndex((other) =>
+            other.phrase.toLocaleLowerCase() === item.phrase.toLocaleLowerCase()
+          ) === index)
           .slice(0, customPhraseLimit);
       } catch {
         status.textContent = "No se pudieron cargar las frases guardadas. Puedes seguir usando el tablero y agregar nuevas.";
@@ -589,7 +633,7 @@
     function renderCustomPhrases() {
       customPhraseGrid.replaceChildren();
 
-      customPhrases.forEach((phrase, index) => {
+      customPhrases.forEach(({ phrase, icon: phraseIcon }, index) => {
         const item = document.createElement("article");
         item.className = "custom-item";
 
@@ -601,7 +645,7 @@
         const icon = document.createElement("span");
         icon.className = "icon";
         icon.setAttribute("aria-hidden", "true");
-        icon.textContent = "🗣️";
+        icon.textContent = phraseIcon;
 
         const phraseLabel = document.createElement("span");
         phraseLabel.className = "phrase";
@@ -626,12 +670,13 @@
     customForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const phrase = customInput.value.trim();
+      const icon = customIcon.value;
       if (!phrase) {
         status.textContent = "Escribe una palabra o frase antes de agregarla.";
         customInput.focus();
         return;
       }
-      if (customPhrases.some((saved) => saved.toLocaleLowerCase() === phrase.toLocaleLowerCase())) {
+      if (customPhrases.some((saved) => saved.phrase.toLocaleLowerCase() === phrase.toLocaleLowerCase())) {
         status.textContent = "Esa palabra o frase ya está en tu panel.";
         customInput.focus();
         return;
@@ -642,27 +687,48 @@
         return;
       }
 
-      if (saveCustomPhrases([...customPhrases, phrase])) {
+      if (saveCustomPhrases([...customPhrases, { phrase, icon }])) {
         customForm.reset();
         customInput.focus();
         status.textContent = "Palabra o frase guardada y añadida al panel.";
       }
     });
 
+    function speakText(text) {
+      if (!text.trim()) {
+        status.textContent = "Primero escribe o elige una frase.";
+        return;
+      }
+
+      if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        status.textContent = "La voz no está disponible en este navegador. Prueba con otro navegador actualizado.";
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text.trim());
+      utterance.lang = "es";
+      utterance.rate = 0.9;
+      utterance.onstart = () => { status.textContent = "Reproduciendo tu mensaje…"; };
+      utterance.onend = () => { status.textContent = "Mensaje reproducido."; };
+      utterance.onerror = () => { status.textContent = "No se pudo reproducir la voz. Revisa el volumen y los permisos del navegador."; };
+      window.speechSynthesis.speak(utterance);
+    }
+
     function appendPhrase(phrase) {
       const current = message.value.trim();
       message.value = current ? `${current} ${phrase}` : phrase;
-      status.textContent = `Añadido: ${phrase}`;
+      speakText(phrase);
     }
 
     customPhraseGrid.addEventListener("click", (event) => {
       const removeButton = event.target.closest("[data-remove-phrase]");
       if (removeButton) {
         const index = Number(removeButton.dataset.removePhrase);
-        const phrase = customPhrases[index];
-        if (phrase === undefined) return;
+        const item = customPhrases[index];
+        if (item === undefined) return;
         if (saveCustomPhrases(customPhrases.filter((_, itemIndex) => itemIndex !== index))) {
-          status.textContent = `Eliminada: ${phrase}`;
+          status.textContent = `Eliminada: ${item.phrase}`;
         }
         return;
       }
@@ -683,28 +749,7 @@
       status.textContent = "Mensaje borrado.";
     });
 
-    speakButton.addEventListener("click", () => {
-      const text = message.value.trim();
-      if (!text) {
-        status.textContent = "Primero escribe o elige una frase.";
-        message.focus();
-        return;
-      }
-
-      if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
-        status.textContent = "La voz no está disponible en este navegador. Prueba con otro navegador actualizado.";
-        return;
-      }
-
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = "es";
-      utterance.rate = 0.9;
-      utterance.onstart = () => { status.textContent = "Reproduciendo tu mensaje…"; };
-      utterance.onend = () => { status.textContent = "Mensaje reproducido."; };
-      utterance.onerror = () => { status.textContent = "No se pudo reproducir la voz. Revisa el volumen y los permisos del navegador."; };
-      window.speechSynthesis.speak(utterance);
-    });
+    speakButton.addEventListener("click", () => speakText(message.value));
 
     document.querySelector("#text-size").addEventListener("click", (event) => {
       const enabled = app.classList.toggle("large-text");
