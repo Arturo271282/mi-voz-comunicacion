@@ -381,7 +381,7 @@
       <label class="composer-label" for="message">Tu mensaje</label>
       <textarea id="message" rows="2" maxlength="300" placeholder="Toca una frase de abajo o escribe aquí…" aria-describedby="message-hint"></textarea>
       <div class="composer-controls">
-        <p class="hint" id="message-hint">Las frases que toques se dicen en voz alta. Usa «Hablar» para leer todo el mensaje.</p>
+        <p class="hint" id="message-hint">Al tocar una frase se lee todo el mensaje. Usa «Hablar» para repetirlo.</p>
         <div class="action-group">
           <button class="secondary-button" id="clear" type="button">Borrar</button>
           <button class="speak-button" id="speak" type="button">🔊 Hablar</button>
@@ -718,7 +718,7 @@
     function appendPhrase(phrase) {
       const current = message.value.trim();
       message.value = current ? `${current} ${phrase}` : phrase;
-      speakText(phrase);
+      speakText(message.value);
     }
 
     customPhraseGrid.addEventListener("click", (event) => {
