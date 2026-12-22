@@ -409,11 +409,11 @@
       <label class="composer-label" for="message">Tu mensaje</label>
       <textarea id="message" rows="2" maxlength="300" placeholder="Toca una frase de abajo o escribe aquí…" aria-describedby="message-hint"></textarea>
       <div class="spoken-preview">
-        <span class="spoken-preview-label">🔊 Esto es lo que se escuchará:</span>
+        <span class="spoken-preview-label">🔊 Si pulsas «Hablar», se escuchará:</span>
         <p class="spoken-preview-text is-empty" id="spoken-preview">Tu mensaje aparecerá aquí.</p>
       </div>
       <div class="composer-controls">
-        <p class="hint" id="message-hint">Al tocar una frase se lee todo el mensaje. Usa «Hablar» para repetirlo.</p>
+        <p class="hint" id="message-hint">Las tarjetas se escuchan por separado y no cambian este mensaje.</p>
         <div class="action-group">
           <button class="secondary-button" id="clear" type="button">Borrar</button>
           <button class="speak-button" id="speak" type="button">🔊 Hablar</button>
@@ -482,7 +482,7 @@
     <section aria-labelledby="phrases-title">
       <div class="section-heading">
         <h2 id="phrases-title">Frases para comunicarte</h2>
-        <p>Toca una para añadirla a tu mensaje.</p>
+        <p>Toca una para escucharla sin cambiar tu mensaje.</p>
       </div>
       <div class="phrase-grid">
         <button class="phrase-card mint" type="button" data-phrase="Mamá, ven por favor."><span class="icon" aria-hidden="true">👩</span><span class="phrase">Mamá, ven por favor</span></button>
@@ -760,11 +760,8 @@
       window.speechSynthesis.speak(utterance);
     }
 
-    function appendPhrase(phrase) {
-      const current = message.value.trim();
-      message.value = current ? `${current} ${phrase}` : phrase;
-      updateSpokenPreview();
-      speakText(message.value);
+    function speakPhrase(phrase) {
+      speakText(phrase);
     }
 
     customPhraseGrid.addEventListener("click", (event) => {
@@ -780,13 +777,13 @@
       }
 
       const phraseButton = event.target.closest("[data-phrase]");
-      if (phraseButton) appendPhrase(phraseButton.dataset.phrase);
+      if (phraseButton) speakPhrase(phraseButton.dataset.phrase);
     });
 
     document.querySelectorAll(".phrase-grid:not(#custom-phrases) [data-phrase]").forEach((button) => {
       button.addEventListener("click", () => {
         if (button.closest("#custom-phrases")) return;
-        appendPhrase(button.dataset.phrase);
+        speakPhrase(button.dataset.phrase);
       });
     });
 
